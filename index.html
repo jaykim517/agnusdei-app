@@ -22,7 +22,22 @@
 </head>
 <body>
 <!-- 청년회 앱(Google Apps Script 웹앱)을 화면 가득 띄움 -->
-<iframe src="https://script.google.com/macros/s/AKfycbwfy_aBHWWbNI_FhFEpdzSoQLoxI2ODwAi_TRJegJ_JVvO0Ew5uih6Plauhqyh5LgC3cw/exec?app=1"
-        title="Agnus Dei 청년회" allow="clipboard-write"></iframe>
+<iframe id="app" title="Agnus Dei 청년회" allow="clipboard-write"></iframe>
+<script>
+  // 앱 주소. 아이폰 홈 화면 앱은 앱 안쪽 저장소를 지우므로, 본인 확인 정보는 이 시작 페이지가 기억해서 넘겨줌
+  var APP = "https://script.google.com/macros/s/AKfycbwfy_aBHWWbNI_FhFEpdzSoQLoxI2ODwAi_TRJegJ_JVvO0Ew5uih6Plauhqyh5LgC3cw/exec?app=1";
+  var KEY = "yg_self_v1", me = null;
+  try { me = localStorage.getItem(KEY); } catch (e) {}
+  document.getElementById("app").src = APP + (me ? "&me=" + encodeURIComponent(me) : "");
+  window.addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || d.type !== "yg-self") return;
+    if (!/(^https:\/\/script\.google\.com$)|(\.googleusercontent\.com$)/.test(e.origin)) return;
+    try {
+      if (d.value && d.value.name && d.value.saint) localStorage.setItem(KEY, JSON.stringify({ name: String(d.value.name), saint: String(d.value.saint) }));
+      else localStorage.removeItem(KEY);
+    } catch (err) {}
+  });
+</script>
 </body>
 </html>
